@@ -1,0 +1,18 @@
+# systemd user unit: cp to ~/.config/systemd/user/, then
+#   systemctl --user daemon-reload && systemctl --user enable --now filharmony-winpost
+# Restart any time; the mined-round record survives restarts.
+# The paths assume the checkout is in ~/filharmony/winpost; adjust them if it is elsewhere.
+[Unit]
+Description=filharmony block production daemon
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/filharmony/winpost
+ExecStart=%h/filharmony/winpost/bin/filharmony-winpost -config %h/filharmony/winpost/run/winpost.toml
+Restart=on-failure
+RestartSec=10s
+KillSignal=SIGINT
+TimeoutStopSec=2min
+
+[Install]
+WantedBy=default.target

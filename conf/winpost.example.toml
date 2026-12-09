@@ -1,0 +1,36 @@
+# filharmony-winpost configuration. Copy to run/winpost.toml (git-ignored).
+#
+# Relative paths resolve against this file's directory. The ones below are
+# written for run/winpost.toml in the layout
+#   <root>/filharmony/{common,wdpost,winpost,...}   the repos, side by side
+#   <root>/filharmony/run/{tokens,params,parents}   shared by the daemons
+#   <root>/filosophy                                the fm-* binaries
+# so "../../run" is <root>/filharmony/run and "../../../filosophy" is
+# <root>/filosophy.
+
+name = "host1"
+state_dir = "state"          # state.json, winning.jsonl, jobs/, winpost.lock
+enabled_at_start = false     # only for a new state dir; pause/resume persist
+# How long after a base's timestamp to wait for late blocks before mining on
+# it: the network's propagation delay (6s is butterflynet's; mainnet has 10s).
+# propagation_delay = "6s"
+
+[node]
+api_url = "http://127.0.0.1:1234/rpc/v1"
+token_file = "../../run/tokens/node"       # read/write/sign token of the Lotus node (0600)
+network = "dragonfly"
+network_version = 29
+
+[miner]
+actor = ""                   # t0XXXX, set once the admin sealer created the miner
+
+[storage]
+# Every sealer's sectors dir as mounted here; each holds <n>/sealed and <n>/cache.
+sectors_dirs = ["~/filecoin/miner-data/sectors"]
+bin_dir = "../../../filosophy/bin"
+params_dir = "../../run/params"
+parents_dir = "../../run/parents"
+
+[control]
+listen = "127.0.0.1:8702"    # or unix:///path/winpost.sock
+token_file = "../../run/tokens/winpost"    # bearer token for the control protocol (0600)
