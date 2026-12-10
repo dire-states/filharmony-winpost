@@ -30,7 +30,7 @@ Pausing stops a block already won, too: the switch is read again right before th
 ## Requirements
 
 - Linux and Go 1.27.3 or later.
-- The `common` repo checked out next to this one: `go.mod` has `replace filharmony/common => ../common`. The paths in the example config assume this layout:
+- The `common` repo checked out next to this one: `go.mod` has `replace github.com/dire-states/filharmony-common => ../common`. The paths in the example config assume this layout:
 
   ```
   <root>/filharmony/common, wdpost, winpost, ...   the repos, side by side
