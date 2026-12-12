@@ -23,9 +23,11 @@ type Config struct {
 	// for late blocks before mining on it. Default 6s.
 	PropagationDelay string `toml:"propagation_delay"`
 
-	Node    config.Node    `toml:"node"`
-	Miner   MinerConfig    `toml:"miner"`
-	Storage StorageConfig  `toml:"storage"`
+	Node    config.Node   `toml:"node"`
+	Miner   MinerConfig   `toml:"miner"`
+	Storage StorageConfig `toml:"storage"`
+	// Tasks adds variables to the fm-* tasks' environment (GPU settings).
+	Tasks   config.Tasks   `toml:"tasks"`
 	Control config.Control `toml:"control"`
 
 	actor            address.Address
@@ -67,6 +69,9 @@ func LoadConfig(path string) (*Config, error) {
 func loadConfig(path string) (*Config, error) {
 	var c Config
 	if err := config.Decode(path, &c); err != nil {
+		return nil, err
+	}
+	if err := c.Tasks.Check(); err != nil {
 		return nil, err
 	}
 	base := filepath.Dir(path)

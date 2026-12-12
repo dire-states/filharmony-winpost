@@ -94,6 +94,7 @@ func New(cfg *Config, ch *chain.Chain) (*Daemon, error) {
 		lock.Close()
 		return nil, err
 	}
+	jobs.SetEnv(cfg.Tasks.Env)
 	d := &Daemon{cfg: cfg, ch: ch, jobs: jobs, sectors: post.Sectors{Dirs: cfg.Storage.SectorsDirs}, dir: cfg.StateDir, lock: lock, attempted: map[string]bool{}, tries: map[string]int{}}
 	err = store.ReadJSON(d.path("state.json"), &d.state)
 	switch {
@@ -158,13 +159,14 @@ type Status struct {
 	HeadSeenAgo string           `json:"head_seen_ago,omitempty"`
 	Stats       Stats            `json:"stats"`
 	MinedRounds []abi.ChainEpoch `json:"mined_rounds,omitempty"`
+	TaskEnv     []string         `json:"task_env,omitempty"` // names of the [tasks] env variables, not their values
 }
 
 // Status reports the duty's state.
 func (d *Daemon) Status() *Status {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	st := &Status{Enabled: d.state.Winning.Enabled, Switch: d.state.Winning, Running: d.running, Stats: d.st}
+	st := &Status{Enabled: d.state.Winning.Enabled, Switch: d.state.Winning, Running: d.running, Stats: d.st, TaskEnv: d.cfg.Tasks.EnvKeys()}
 	if a, err := d.ch.Actor(); err == nil {
 		st.Actor = a.String()
 	}
